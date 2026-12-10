@@ -1,6 +1,7 @@
 package med.voll.domain.consulta.validacoes.agendamento;
 
 import java.time.DayOfWeek;
+import med.voll.domain.ValidacaoException;
 import med.voll.domain.consulta.DadosAgendamentoConsulta;
 import org.springframework.stereotype.Service;
 
@@ -13,7 +14,7 @@ public class ValidadorHorarioFuncionamentoClinica implements ValidadorAgendament
     var horarioAntesAbertura = dataConsulta.getHour() < 7;
     var horarioDepoisFechamento = dataConsulta.getHour() > 18;
     if (domingo || horarioAntesAbertura || horarioDepoisFechamento) {
-      throw new RuntimeException("Consulta fora do horário de funcionamento da clínica");
+      throw new ValidacaoException("Consulta fora do horário de funcionamento da clínica");
     }
   }
 }

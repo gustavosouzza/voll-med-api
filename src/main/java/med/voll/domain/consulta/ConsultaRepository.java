@@ -7,6 +7,6 @@ public interface ConsultaRepository extends JpaRepository<Consulta, Long> {
 
   boolean existsByMedicoIdAndDataAndMotivoCancelamentoIsNull(Long idMedico, LocalDateTime data);
 
-  Boolean existsByPacienteIdAndDataBetween(
+  boolean existsByPacienteIdAndDataBetweenAndMotivoCancelamentoIsNull(
       Long idPaciente, LocalDateTime primeiroHorario, LocalDateTime ultimoHorario);
 }

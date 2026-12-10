@@ -1,6 +1,5 @@
 package med.voll.domain.consulta;
 
-import jakarta.validation.ValidationException;
 import java.util.List;
 import med.voll.domain.ValidacaoException;
 import med.voll.domain.consulta.validacoes.agendamento.ValidadorAgendamentoDeConsulta;
@@ -35,12 +34,12 @@ public class AgendaDeConsultas {
     validadores.forEach(v -> v.validar(dados));
 
     var medico = escolherMedico(dados);
+    if (medico == null) {
+      throw new ValidacaoException("Não existe médico disponível nessa data");
+    }
+
     var paciente = pacienteRepository.getReferenceById(dados.idPaciente());
     var consulta = new Consulta(null, medico, paciente, dados.data(), null);
-
-    if (medico == null) {
-      throw new ValidationException("Não existe médico disponível nessa data");
-    }
 
     consultaRepository.save(consulta);
     return new DadosDetalhamentoConsulta(consulta);
@@ -62,7 +61,7 @@ public class AgendaDeConsultas {
     }
     if (dados.especialidade() == null) {
       throw new ValidacaoException(
-          "Especialidade do médico é obrigatório quando não for escolhido um médico específico!");
+          "Especialidade do médico é obrigatória quando não for escolhido um médico específico!");
     }
 
     return medicoRepository.escolherMedicoAleatorioLivreNaData(dados.especialidade(), dados.data());

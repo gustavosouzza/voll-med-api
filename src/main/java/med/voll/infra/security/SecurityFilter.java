@@ -26,12 +26,21 @@ public class SecurityFilter extends OncePerRequestFilter {
     var tokenJWT = recuperarToken(request);
 
     if (tokenJWT != null) {
-      var subject = tokenService.getSubject(tokenJWT);
-      var usuario = repository.findByLogin(subject);
+      try {
+        var subject = tokenService.getSubject(tokenJWT);
+        var usuario = repository.findByLogin(subject);
 
-      var authentication =
-          new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
-      SecurityContextHolder.getContext().setAuthentication(authentication);
+        if (usuario != null) {
+          var authentication =
+              new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+          SecurityContextHolder.getContext().setAuthentication(authentication);
+        }
+      } catch (RuntimeException ex) {
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setContentType("text/plain;charset=UTF-8");
+        response.getWriter().write("Token JWT inválido ou expirado");
+        return;
+      }
     }
 
     filterChain.doFilter(request, response);
@@ -39,8 +48,8 @@ public class SecurityFilter extends OncePerRequestFilter {
 
   private String recuperarToken(HttpServletRequest request) {
     var authorizationHeader = request.getHeader("Authorization");
-    if (authorizationHeader != null) {
-      return authorizationHeader.replace("Bearer ", "");
+    if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+      return authorizationHeader.substring(7);
     }
     return null;
   }
