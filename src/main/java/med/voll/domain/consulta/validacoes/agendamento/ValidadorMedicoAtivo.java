@@ -1,5 +1,6 @@
 package med.voll.domain.consulta.validacoes.agendamento;
 
+import med.voll.domain.ValidacaoException;
 import med.voll.domain.consulta.DadosAgendamentoConsulta;
 import med.voll.domain.medico.MedicoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,7 @@ public class ValidadorMedicoAtivo implements ValidadorAgendamentoDeConsulta {
     var medicoEstaAtivo = repository.findAtivoById(dados.idMedico());
 
     if (!medicoEstaAtivo) {
-      throw new RuntimeException("Consulta não pode ser agendada com médico excluído");
+      throw new ValidacaoException("Consulta não pode ser agendada com médico excluído");
     }
   }
 }
